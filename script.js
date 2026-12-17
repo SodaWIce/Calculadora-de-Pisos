@@ -1,18 +1,23 @@
 // Tabela de fatores (conjuntos por m² já com 10% de perda)
+// Baseado na fórmula oficial: (1 / área_peça) × 4 × 1,10
 const fatores = {
-  "20x20": 20,
-  "30x30": 11,
-  "33x33": 9,
-  "45x45": 6.5,
-  "50x50": 5.5,
-  "60x60": 4,
-  "60x90": 3,
-  "60x120": 2.8,
-  "80x80": 2.8,
-  "90x90": 2.2,
-  "100x100": 2,
-  "120x120": 1.7,
-  "120x180": 1.3
+  "31x54": 26.3,
+  "33x57": 23.3,
+  "35x70": 18.0,
+  "38x75": 15.4,
+  "45x45": 21.7,
+  "53x53": 15.7,
+  "55x55": 14.5,
+  "56x113": 6.9,
+  "57x57": 13.5,
+  "60x120": 6.1,
+  "61x61": 11.8,
+  "61x116": 6.2,
+  "74x74": 8.0,
+  "75x75": 7.8,
+  "82x82": 6.5,
+  "84x84": 6.2,
+  "90x90": 5.4
 };
 
 // Mostra/esconde o campo de acabamento conforme o tipo
@@ -30,10 +35,9 @@ function getFator(tamanho) {
   if (fatores[tamanho]) return fatores[tamanho];
 
   // Fallback genérico (caso algum tamanho não esteja na tabela)
-  // Prioriza sempre os valores da tabela quando disponíveis
   const lados = tamanho.split("x").map(Number);
-  const ladoMedio = (lados[0] + lados[1]) / 2;
-  return 100 / (ladoMedio * 1.8);
+  const areaPeca = (lados[0] / 100) * (lados[1] / 100);
+  return (1 / areaPeca) * 4 * 1.10; // fórmula oficial + 10%
 }
 
 function calcular() {
@@ -74,9 +78,6 @@ function calcular() {
     html += `<li>Argamassa necessária: <span class="destaque">${argamassa} saco(s)</span> (1 a cada 3 m²)</li>`;
   } else {
     // Cerâmica (retificado ou boleado)
-    // Grátis: 1 a cada 4 m²
-    // Total necessário (como se fosse 1 a cada 3 m²)
-    // Adicionais = total - grátis
     const gratis = Math.ceil(area / 4);
     const totalNecessario = Math.ceil(area / 3);
     const adicionais = Math.max(0, totalNecessario - gratis);
@@ -116,7 +117,7 @@ function calcular() {
   }
 
   html += "</ul>";
-  html += `<p class="obs">* Os espaçadores já incluem 10% de margem de perda conforme tabela de fatores.<br>
+  html += `<p class="obs">* Os espaçadores já incluem 10% de margem de perda conforme tabela de fatores oficiais (fórmula: 4 por peça + 10%).<br>
   * Valores arredondados para cima (Math.ceil).</p>`;
 
   const resultadoDiv = document.getElementById("resultado");
