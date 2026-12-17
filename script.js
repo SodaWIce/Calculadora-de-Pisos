@@ -86,28 +86,13 @@ function calcular() {
   let html = "<h2>Resultado</h2><ul>";
 
   // ===== ARGAMASSA =====
-  if (tipo === "porcelanato") {
-    const argamassa = Math.ceil(area / 3);
+  const argamassa = Math.ceil(area / 3);
 
-    html += `
-      <li>Argamassa necessária:
-      <span class="destaque">${argamassa} saco(s)</span>
-      (1 a cada 3 m²)</li>
-    `;
-  } else {
-    const gratis = Math.ceil(area / 4);
-    const totalNecessario = Math.ceil(area / 3);
-    const adicionais = Math.max(0, totalNecessario - gratis);
-
-    html += `
-      <li>Argamassa AC1 grátis:
-      <span class="destaque">${gratis} saco(s)</span>
-      (1 a cada 4 m²)</li>
-
-      <li>Argamassa adicional necessária:
-      <span class="destaque">${adicionais} saco(s)</span></li>
-    `;
-  }
+  html += `
+    <li>Argamassa necessária:
+    <span class="destaque">${argamassa} saco(s)</span>
+    (1 a cada 3 m²)</li>
+  `;
 
   // ===== REJUNTE =====
   html += `
