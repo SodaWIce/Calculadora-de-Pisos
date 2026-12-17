@@ -16,6 +16,13 @@ const TAMANHOS = [
   });
 })();
 
+// Fecha o menu (tira o foco) assim que uma opção é selecionada, em qualquer select
+document.querySelectorAll("select").forEach(sel => {
+  sel.addEventListener("change", function () {
+    this.blur();
+  });
+});
+
 // Calcula automaticamente os espaçadores conforme o tamanho do piso
 function getFator(tamanho) {
   const dimensoes = tamanho.split("x").map(Number);
