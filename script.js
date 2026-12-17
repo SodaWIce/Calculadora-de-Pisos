@@ -156,4 +156,7 @@ function calcular() {
   const resultadoDiv = document.getElementById("resultado");
   resultadoDiv.innerHTML = html;
   resultadoDiv.classList.remove("hidden");
+
+  // Rola a tela suavemente até o resultado
+  resultadoDiv.scrollIntoView({ behavior: "smooth", block: "start" });
 }
