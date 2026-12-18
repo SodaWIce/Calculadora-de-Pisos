@@ -48,7 +48,7 @@ const REGRAS = {
 };
 
 // ---------- ARGAMASSA ----------
-// Ficha PADRÃO (usada quando a marca/tipo escolhido não tem ficha cadastrada).
+// Ficha PADRÃO (usada quando o produto escolhido não tem ficha cadastrada).
 // Fonte: ficha técnica Portobello, Argamassa Colante Máxima Branca (mar/2021).
 // Consumo em kg/m² por área da peça. Dupla camada obrigatória acima de 900 cm².
 // ATENÇÃO: a ficha NÃO diz quando trocar o dente 8x8x8 pelo 10x10x10.
@@ -63,8 +63,8 @@ const ARGAMASSA = {
   ]
 };
 
-// Fichas por marca e tipo. A chave é "valor-da-marca|valor-do-tipo",
-// exatamente como estão nos <option value="..."> do HTML.
+// Fichas por produto. A chave é EXATAMENTE o value do <option> do HTML,
+// no formato "marca|tipo" (ex.: <option value="portobello|maxima-branca">).
 // Tudo que você não informar vem da ficha padrão acima.
 //
 // Exemplo:
@@ -79,35 +79,27 @@ const CATALOGO_ARGAMASSA = {
 // kg/m² = (C+L)/(C×L) × espessura × junta × fator   (C, L, espessura, junta em mm)
 // Fator 1,8 (Portobello) reproduz a tabela deles; Mapei usa 1,6.
 // A fórmula dos fabricantes não inclui perda, por isso há margem à parte.
+// Junta e espessura são fixas (não aparecem na tela).
 const REJUNTE = {
   fator: 1.8,
   margemPerda: 0.10,
-  juntaMm: 2,                       // usada se o campo de junta vier vazio
-  espessuraMm: 8                    // usada se a espessura não for informada
+  juntaMm: 2,
+  espessuraMm: 8
 };
 
-// Fichas por marca e tipo de rejunte (mesma chave "marca|tipo").
+// Fichas por produto de rejunte (chave "marca|tipo", igual ao value do HTML).
 // Exemplo:
 // "mapei|ultracolor": { fator: 1.6, margemPerda: 0.10 },
+// Também aceita juntaMm e espessuraMm por produto.
 const CATALOGO_REJUNTE = {
 };
 
-// ---------- PISOS (opcional) ----------
-// Espessura por marca do piso e tamanho; usada quando o campo
-// "Espessura do piso" ficar em branco.
-// Exemplo:
-// "marca-piso-1": { "60x120": { espessuraMm: 9 } },
-const PISOS = {
-};
-
 // ---------- TESTES (rodam ao carregar; veja o console com F12) ----------
-// Espaçadores: valores da calculadora da Cortag.
 const TESTES = [
   { tipo: "nivelador", tamanho: "61x61",  area: 1, esperado: 11 },
   { tipo: "nivelador", tamanho: "75x75",  area: 1, esperado: 8 },
   { tipo: "nivelador", tamanho: "90x90",  area: 1, esperado: 8 },
   { tipo: "nivelador", tamanho: "60x120", area: 1, esperado: 7 }
-  // Adicione aqui outros tamanhos conferidos na Cortag (ex.: 82x82, 56x113).
 ];
 
 // Rejunte: valores da tabela de consumo da Portobello (peça de 8 mm)
@@ -129,7 +121,6 @@ const TESTES_ARGAMASSA = [
 // FUNÇÕES
 // =====================================================================
 
-// Cada grupo do HTML usa um prefixo nos ids (arg-, rej-, esp-)
 const GRUPOS = {
   argamassa: "arg",
   rejunte: "rej",
@@ -158,48 +149,6 @@ document.querySelectorAll("select").forEach(sel => {
   });
 });
 
-// Mostra ou esconde o acabamento conforme o tipo de piso (em cada grupo)
-Object.values(GRUPOS).forEach(prefixo => {
-  $(`${prefixo}-tipo-piso`).addEventListener("change", function () {
-    const campo = $(`${prefixo}-campo-acabamento`);
-    const acabamento = $(`${prefixo}-acabamento`);
-
-    if (this.value === "ceramica") {
-      campo.classList.remove("hidden");
-    } else {
-      campo.classList.add("hidden");
-      acabamento.value = "";
-    }
-
-    if (prefixo === GRUPOS.espacador) sugerirTipoEspacador();
-  });
-});
-
-// Espaçadores: sugere o tipo conforme o piso e mostra a junta só na cruzeta
-$("esp-acabamento").addEventListener("change", sugerirTipoEspacador);
-$("esp-tipo").addEventListener("change", atualizarCampoJunta);
-
-// Cerâmica boleada usa cruzeta; os demais usam nivelador
-function escolherEspacador(tipo, acabamento) {
-  return tipo === "ceramica" && acabamento === "boleado"
-    ? "cruzeta"
-    : "nivelador";
-}
-
-// Preenche o tipo de espaçador sugerido (a pessoa ainda pode trocar)
-function sugerirTipoEspacador() {
-  const tipoPiso = $("esp-tipo-piso").value;
-  const acabamento = $("esp-acabamento").value;
-  if (!tipoPiso || (tipoPiso === "ceramica" && !acabamento)) return;
-
-  $("esp-tipo").value = escolherEspacador(tipoPiso, acabamento);
-  atualizarCampoJunta();
-}
-
-function atualizarCampoJunta() {
-  $("esp-campo-junta").classList.toggle("hidden", $("esp-tipo").value !== "cruzeta");
-}
-
 // Aceita "12,5" e "12.5"
 function lerNumero(texto) {
   const n = parseFloat(String(texto).trim().replace(",", "."));
@@ -211,7 +160,6 @@ function arredondarParaCima(valor) {
   return Math.ceil(Number(valor.toFixed(6)));
 }
 
-// Número no formato brasileiro (1,5)
 function formatar(n) {
   return n.toLocaleString("pt-BR");
 }
@@ -228,7 +176,6 @@ function lerDimensoes(tamanho) {
 }
 
 // ---------- Espaçadores ----------
-// Quantidade por peça: exceção por tamanho, ou base + extra por lado grande
 function espacadoresPorPeca(regra, tamanho) {
   const exc = regra.porPeca.porTamanho[tamanho];
   if (exc !== undefined) return exc;
@@ -291,9 +238,8 @@ function textoPacotes(contagem) {
 }
 
 // ---------- Argamassa ----------
-// Ficha da marca/tipo escolhido; sem ficha cadastrada, usa a padrão.
-function fichaArgamassa(marca, tipo) {
-  const ficha = CATALOGO_ARGAMASSA[`${marca}|${tipo}`];
+function fichaArgamassa(produto) {
+  const ficha = CATALOGO_ARGAMASSA[produto];
   return {
     cfg: ficha ? { ...ARGAMASSA, ...ficha } : ARGAMASSA,
     cadastrada: Boolean(ficha)
@@ -301,21 +247,19 @@ function fichaArgamassa(marca, tipo) {
 }
 
 // Retorna sacos (pelo limite superior da faixa, para não faltar),
-// o dente da desempenadeira e se a dupla colagem foi usada.
-function calcularArgamassa(tamanho, area, { cfg = ARGAMASSA, duplaEscolhida = false } = {}) {
+// o dente da desempenadeira e se a dupla colagem é necessária.
+function calcularArgamassa(tamanho, area, { cfg = ARGAMASSA } = {}) {
   const [c, l] = lerDimensoes(tamanho);
   const areaPecaCm2 = c * l;
 
   const faixa = cfg.faixas.find(f => areaPecaCm2 < f.ateCm2);
-  const duplaObrigatoria = areaPecaCm2 > cfg.duplaCamadaAcimaDeCm2;
-  const dupla = duplaObrigatoria || duplaEscolhida;
+  const dupla = areaPecaCm2 > cfg.duplaCamadaAcimaDeCm2;
   const maxKgM2 = (dupla ? faixa.dupla : faixa.unica)[1];
 
   return {
     sacos: arredondarParaCima((area * maxKgM2) / cfg.kgPorSaco),
     dente: faixa.dente,
-    dupla,
-    duplaObrigatoria
+    dupla
   };
 }
 
@@ -332,31 +276,20 @@ function consumoRejunte(
   return ((cMm + lMm) / (cMm * lMm)) * espessura * junta * fator;
 }
 
-function fichaRejunte(marca, tipo) {
-  const ficha = CATALOGO_REJUNTE[`${marca}|${tipo}`];
+function fichaRejunte(produto) {
+  const ficha = CATALOGO_REJUNTE[produto];
   return {
     cfg: ficha ? { ...REJUNTE, ...ficha } : REJUNTE,
     cadastrada: Boolean(ficha)
   };
 }
 
-// Espessura: a digitada, senão a do cadastro do piso, senão a padrão
-function espessuraDoPiso(marcaPiso, tamanho, digitada) {
-  if (Number.isFinite(digitada)) return { mm: digitada, origem: "informada" };
-
-  const cadastro =
-    PISOS[marcaPiso] && PISOS[marcaPiso][tamanho] && PISOS[marcaPiso][tamanho].espessuraMm;
-  if (cadastro) return { mm: cadastro, origem: "cadastro" };
-
-  return { mm: REJUNTE.espessuraMm, origem: "padrao" };
-}
-
 // Rejunte em kg inteiros, arredondado para cima
-function calcularRejunte(tamanho, area, { cfg = REJUNTE, junta, espessura } = {}) {
+function calcularRejunte(tamanho, area, { cfg = REJUNTE } = {}) {
   const [c, l] = lerDimensoes(tamanho);
   const kg =
     area *
-    consumoRejunte(c, l, junta ?? cfg.juntaMm, espessura ?? cfg.espessuraMm, cfg.fator) *
+    consumoRejunte(c, l, cfg.juntaMm, cfg.espessuraMm, cfg.fator) *
     (1 + cfg.margemPerda);
   return Math.max(1, arredondarParaCima(kg));
 }
@@ -407,12 +340,10 @@ function calcularRejunte(tamanho, area, { cfg = REJUNTE, junta, espessura } = {}
 // LEITURA DO FORMULÁRIO E RESULTADO
 // =====================================================================
 
-// Lê e valida os campos comuns de um grupo. Retorna null se algo estiver errado.
+// Lê e valida metragem e tamanho. Retorna null se algo estiver errado.
 function lerCamposBasicos(prefixo) {
   const area = lerNumero($(`${prefixo}-metragem`).value);
   const tamanho = $(`${prefixo}-tamanho`).value;
-  const tipoPiso = $(`${prefixo}-tipo-piso`).value;
-  const acabamento = $(`${prefixo}-acabamento`).value;
 
   if (!Number.isFinite(area) || area <= 0 || area > 10000) {
     alert("Informe uma metragem válida.");
@@ -422,24 +353,14 @@ function lerCamposBasicos(prefixo) {
     alert("Selecione o tamanho do piso.");
     return null;
   }
-  if (!tipoPiso) {
-    alert("Selecione o tipo de piso.");
-    return null;
-  }
-  if (tipoPiso === "ceramica" && !acabamento) {
-    alert("Selecione o acabamento da cerâmica.");
-    return null;
-  }
 
-  return { area, tamanho, tipoPiso, acabamento };
+  return { area, tamanho };
 }
 
 function mostrarResultado(grupo, html) {
   const div = $(`resultado-${grupo}`);
   div.innerHTML = html;
   div.classList.remove("hidden");
-
-  // Rola a tela suavemente até o resultado
   div.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -448,27 +369,23 @@ function calcularGrupoArgamassa() {
   const dados = lerCamposBasicos("arg");
   if (!dados) return;
 
-  const marca = $("arg-marca").value;
-  const tipo = $("arg-tipo").value;
-  const duplaEscolhida = $("arg-aplicacao").value === "dupla";
-
-  const { cfg, cadastrada } = fichaArgamassa(marca, tipo);
+  const produto = $("arg-produto").value;
+  const { cfg, cadastrada } = fichaArgamassa(produto);
 
   let r;
   try {
-    r = calcularArgamassa(dados.tamanho, dados.area, { cfg, duplaEscolhida });
+    r = calcularArgamassa(dados.tamanho, dados.area, { cfg });
   } catch (e) {
     alert(e.message);
     return;
   }
 
   let obs = "* Valores arredondados para cima.";
-  if (r.duplaObrigatoria) {
+  if (r.dupla) {
     obs += " Para este tamanho de peça o fabricante exige dupla colagem.";
   }
-  if ((marca || tipo) && !cadastrada) {
-    console.warn(`[Calculadora] Sem ficha de argamassa para "${marca}|${tipo}"; usando a padrão.`);
-    obs += " Marca/tipo sem ficha cadastrada: cálculo pela ficha padrão.";
+  if (produto && !cadastrada) {
+    console.warn(`[Calculadora] Sem ficha de argamassa para "${produto}"; usando a padrão.`);
   }
 
   let html = `<h2>Argamassa</h2><ul>
@@ -493,50 +410,25 @@ function calcularGrupoRejunte() {
   const dados = lerCamposBasicos("rej");
   if (!dados) return;
 
-  const marca = $("rej-marca").value;
-  const tipo = $("rej-tipo").value;
-  const marcaPiso = $("rej-marca-piso").value;
-  const junta = lerNumero($("rej-junta").value);
-
-  // Espessura: opcional, mas se vier preenchida precisa ser válida
-  const textoEspessura = $("rej-espessura").value.trim();
-  let digitada = NaN;
-  if (textoEspessura !== "") {
-    digitada = lerNumero(textoEspessura);
-    if (!Number.isFinite(digitada) || digitada <= 0 || digitada > 40) {
-      alert("Informe uma espessura válida (em mm).");
-      return;
-    }
-  }
-
-  const espessura = espessuraDoPiso(marcaPiso, dados.tamanho, digitada);
-  const { cfg, cadastrada } = fichaRejunte(marca, tipo);
+  const produto = $("rej-produto").value;
+  const { cfg, cadastrada } = fichaRejunte(produto);
 
   let kg;
   try {
-    kg = calcularRejunte(dados.tamanho, dados.area, {
-      cfg,
-      junta: Number.isFinite(junta) ? junta : undefined,
-      espessura: espessura.mm
-    });
+    kg = calcularRejunte(dados.tamanho, dados.area, { cfg });
   } catch (e) {
     alert(e.message);
     return;
   }
 
-  let obs = "* Valores arredondados para cima.";
-  if (espessura.origem === "padrao") {
-    obs += ` Espessura do piso considerada: ${formatar(espessura.mm)} mm.`;
-  }
-  if ((marca || tipo) && !cadastrada) {
-    console.warn(`[Calculadora] Sem ficha de rejunte para "${marca}|${tipo}"; usando a padrão.`);
-    obs += " Marca/tipo sem ficha cadastrada: cálculo pela fórmula padrão.";
+  if (produto && !cadastrada) {
+    console.warn(`[Calculadora] Sem ficha de rejunte para "${produto}"; usando a padrão.`);
   }
 
   const html = `<h2>Rejunte</h2><ul>
     <li>Quantidade:
     <span class="destaque">${kg} kg</span></li>
-  </ul><p class="obs">${obs}</p>`;
+  </ul><p class="obs">* Valores arredondados para cima.</p>`;
 
   mostrarResultado("rejunte", html);
 }
@@ -563,15 +455,8 @@ function calcularGrupoEspacadores() {
 
   const pacotes = sugerirPacotes(quantidade, regra.pacotes);
 
-  // Na cruzeta a largura da junta define o tamanho da peça
-  let nome = regra.nome;
-  if (tipoEspacador === "cruzeta") {
-    const junta = lerNumero($("esp-junta").value);
-    if (Number.isFinite(junta)) nome += ` (junta de ${formatar(junta)} mm)`;
-  }
-
   const html = `<h2>Espaçadores</h2><ul>
-    <li>${nome}:
+    <li>${regra.nome}:
     <span class="destaque">${quantidade} unidades</span></li>
 
     <li>→ Sugestão de pacotes:
