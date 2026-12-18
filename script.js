@@ -47,13 +47,12 @@ const REGRAS = {
   }
 };
 
-// ---------- ARGAMASSA (ACIII) ----------
-// Fonte: ficha técnica Portobello, Argamassa Colante Máxima Branca ACIII (mar/2021).
+// ---------- ARGAMASSA ----------
+// Fonte: ficha técnica Portobello, Argamassa Colante Máxima Branca (mar/2021).
 // Consumo em kg/m² por área da peça. Dupla camada obrigatória acima de 900 cm².
 // ATENÇÃO: a ficha NÃO diz quando trocar o dente 8x8x8 pelo 10x10x10.
 // O limite abaixo (4000 cm²) é uma suposição editável.
 const ARGAMASSA = {
-  fonte: "Portobello Máxima Branca ACIII (ficha mar/2021)",
   kgPorSaco: 20,                    // CONFIRMAR a embalagem do seu fornecedor
   duplaCamadaAcimaDeCm2: 900,
   faixas: [
@@ -70,8 +69,8 @@ const ARGAMASSA = {
 const REJUNTE = {
   fator: 1.8,
   margemPerda: 0.10,
-  juntaPadraoMm: 3,
-  espessuraPadraoMm: 8
+  juntaMm: 2,                       // usada internamente, não aparece na tela
+  espessuraMm: 8
 };
 
 // ---------- TESTES (rodam ao carregar; veja o console com F12) ----------
@@ -132,18 +131,6 @@ function arredondarParaCima(valor) {
   return Math.ceil(Number(valor.toFixed(6)));
 }
 
-// Arredonda para cima com 1 casa decimal (kg)
-function arredondarCima1(valor) {
-  return Math.ceil(Number((valor * 10).toFixed(6))) / 10;
-}
-
-function formatar1(n) {
-  return n.toLocaleString("pt-BR", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1
-  });
-}
-
 function lerDimensoes(tamanho) {
   const dimensoes = String(tamanho).split("x").map(Number);
   if (
@@ -153,17 +140,6 @@ function lerDimensoes(tamanho) {
     throw new Error("Dimensões do piso inválidas.");
   }
   return dimensoes;
-}
-
-// Campo opcional (junta/espessura). Se não existir no HTML, usa o padrão.
-function lerOpcional(id, padrao, min, max, rotulo) {
-  const el = document.getElementById(id);
-  if (!el || String(el.value).trim() === "") return padrao;
-  const n = lerNumero(el.value);
-  if (!Number.isFinite(n) || n < min || n > max) {
-    throw new Error(`${rotulo} deve estar entre ${min} e ${max}.`);
-  }
-  return n;
 }
 
 // ---------- Espaçadores ----------
@@ -237,32 +213,33 @@ function escolherEspacador(tipo, acabamento) {
 }
 
 // ---------- Argamassa ----------
+// Retorna o número de sacos (pelo limite superior da faixa, para não faltar)
 function calcularArgamassa(tamanho, area) {
   const [c, l] = lerDimensoes(tamanho);
   const areaPecaCm2 = c * l;
 
   const faixa = ARGAMASSA.faixas.find(f => areaPecaCm2 < f.ateCm2);
   const dupla = areaPecaCm2 > ARGAMASSA.duplaCamadaAcimaDeCm2;
-  const [minKg, maxKg] = dupla ? faixa.dupla : faixa.unica;
+  const maxKgM2 = (dupla ? faixa.dupla : faixa.unica)[1];
 
   return {
-    dente: faixa.dente,
-    dupla,
-    minKgM2: minKg,
-    maxKgM2: maxKg,
-    kgMin: area * minKg,
-    kgMax: area * maxKg,
-    // Pelo limite superior da faixa (seguro para não faltar)
-    sacos: arredondarParaCima((area * maxKg) / ARGAMASSA.kgPorSaco)
+    sacos: arredondarParaCima((area * maxKgM2) / ARGAMASSA.kgPorSaco)
   };
 }
 
 // ---------- Rejunte ----------
 // c, l em cm; espessura e junta em mm. Retorna kg/m² sem perda.
-function consumoRejunte(c, l, junta, espessura = REJUNTE.espessuraPadraoMm) {
+function consumoRejunte(c, l, junta = REJUNTE.juntaMm, espessura = REJUNTE.espessuraMm) {
   const cMm = c * 10;
   const lMm = l * 10;
   return ((cMm + lMm) / (cMm * lMm)) * espessura * junta * REJUNTE.fator;
+}
+
+// Rejunte em kg inteiros, arredondado para cima
+function calcularRejunte(tamanho, area) {
+  const [c, l] = lerDimensoes(tamanho);
+  const kg = area * consumoRejunte(c, l) * (1 + REJUNTE.margemPerda);
+  return Math.max(1, arredondarParaCima(kg));
 }
 
 // ---------- Testes automáticos (console) ----------
@@ -344,66 +321,38 @@ function calcular() {
     return;
   }
 
-  let junta, espessura, espacadores, arg, kgM2Rejunte;
   const tipoEspacador = escolherEspacador(tipo, acabamento);
   const regra = REGRAS[tipoEspacador];
 
+  let espacadores, argamassa, rejunteKg;
   try {
-    junta = lerOpcional("junta", REJUNTE.juntaPadraoMm, 1, 20, "Junta (mm)");
-    espessura = lerOpcional(
-      "espessura", REJUNTE.espessuraPadraoMm, 4, 30, "Espessura (mm)"
-    );
     espacadores = calcularEspacadores(tipoEspacador, tamanho, area);
-    arg = calcularArgamassa(tamanho, area);
-    const [c, l] = lerDimensoes(tamanho);
-    kgM2Rejunte = consumoRejunte(c, l, junta, espessura);
+    argamassa = calcularArgamassa(tamanho, area).sacos;
+    rejunteKg = calcularRejunte(tamanho, area);
   } catch (e) {
     alert(e.message);
     return;
   }
 
   const pacotes = sugerirPacotes(espacadores, regra.pacotes);
-  const rejunteKg = arredondarCima1(
-    area * kgM2Rejunte * (1 + REJUNTE.margemPerda)
-  );
-  const porPeca = espacadoresPorPeca(regra, tamanho);
-  const margemTxt = regra.margemPerda > 0
-    ? ` + ${Math.round(regra.margemPerda * 100)}% de margem`
-    : "";
 
   let html = "<h2>Resultado</h2><ul>";
 
   html += `
-    <li>Argamassa ACIII:
-    <span class="destaque">${arg.sacos} saco(s) de ${ARGAMASSA.kgPorSaco} kg</span>
-    (${arg.minKgM2} a ${arg.maxKgM2} kg/m², dente ${arg.dente},
-    ${arg.dupla ? "dupla camada" : "camada única"};
-    total estimado ${formatar1(arg.kgMin)} a ${formatar1(arg.kgMax)} kg)</li>
-  `;
+    <li>Argamassa:
+    <span class="destaque">${argamassa} saco(s)</span></li>
 
-  html += `
     <li>Rejunte:
-    <span class="destaque">${formatar1(rejunteKg)} kg</span>
-    (junta ${formatar1(junta)} mm, peça de ${formatar1(espessura)} mm)</li>
-  `;
+    <span class="destaque">${rejunteKg} kg</span></li>
 
-  html += `
     <li>${regra.nome}:
     <span class="destaque">${espacadores} unidades</span></li>
 
     <li>→ Sugestão de pacotes:
-    <span class="destaque">${textoPacotes(pacotes.contagem)}</span>
-    (${pacotes.total} unidades no total)</li>
-  </ul>`;
+    <span class="destaque">${textoPacotes(pacotes.contagem)}</span></li>
+  </ul>
 
-  html += `
-    <p class="obs">
-      * Espaçadores: ${porPeca} por peça${margemTxt}.<br>
-      * Argamassa: consumo da ficha técnica de argamassa ACIII; o total em sacos
-      usa o limite superior da faixa. Varia com a desempenadeira e a base.<br>
-      * Rejunte: fórmula dos fabricantes + ${Math.round(REJUNTE.margemPerda * 100)}% de margem.<br>
-      * Valores arredondados para cima.
-    </p>
+  <p class="obs">* Valores arredondados para cima.</p>
   `;
 
   const resultadoDiv = document.getElementById("resultado");
