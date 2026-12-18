@@ -4,40 +4,294 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calculadora de Piso</title>
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="script.js?v=3" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="script.js?v=4" defer></script>
 </head>
 <body>
-  <h1>Calculadora de Materiais para Piso</h1>
+  <main>
+    <h1>Calculadora de Materiais para Piso</h1>
 
-  <div class="card">
-    <label for="metragem">Metragem (m²)</label>
-    <input type="number" id="metragem" min="0.1" step="0.01" placeholder="Ex: 45.5">
+    <div class="card">
 
-    <label for="tamanho">Tamanho do piso</label>
-    <select id="tamanho">
-      <option value="">Selecione...</option>
-    </select>
+      <!-- Seletores (CSS puro, sem JavaScript) -->
+      <input class="grupo-radio" type="radio" name="grupo" id="g-argamassa" checked>
+      <input class="grupo-radio" type="radio" name="grupo" id="g-rejunte">
+      <input class="grupo-radio" type="radio" name="grupo" id="g-espacador">
 
-    <label for="tipo">Tipo de piso</label>
-    <select id="tipo">
-      <option value="">Selecione...</option>
-      <option value="ceramica">Cerâmica</option>
-      <option value="porcelanato">Porcelanato</option>
-    </select>
+      <!-- Esferas -->
+      <div class="esferas" role="group" aria-label="Escolha o material">
 
-    <div id="campo-acabamento" class="hidden">
-      <label for="acabamento">Acabamento (Cerâmica)</label>
-      <select id="acabamento">
-        <option value="">Selecione...</option>
-        <option value="retificado">Retificado</option>
-        <option value="boleado">Boleado</option>
-      </select>
+        <label class="esfera" for="g-argamassa">
+          <span class="bola">
+            <!-- desempenadeira dentada -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="10" width="18" height="5" rx="1"/>
+              <path d="M5 15v3M8.5 15v3M12 15v3M15.5 15v3M19 15v3"/>
+              <path d="M12 10V5M8.5 5h7"/>
+            </svg>
+          </span>
+          <span class="nome">Argamassas</span>
+        </label>
+
+        <label class="esfera" for="g-rejunte">
+          <span class="bola">
+            <!-- balde de rejunte -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 9h15l-1.6 10a2 2 0 0 1-2 1.7H8.1a2 2 0 0 1-2-1.7z"/>
+              <path d="M7 9a5 5 0 0 1 10 0"/>
+              <path d="M7 14c1.7-1.2 3.3 1.2 5 0s3.3 1.2 5 0"/>
+            </svg>
+          </span>
+          <span class="nome">Rejuntes</span>
+        </label>
+
+        <label class="esfera" for="g-espacador">
+          <span class="bola">
+            <!-- cruzeta entre quatro peças -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor" fill-opacity=".18"/>
+              <rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor" fill-opacity=".18"/>
+              <rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor" fill-opacity=".18"/>
+              <rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor" fill-opacity=".18"/>
+              <path d="M12 8v8M8 12h8" stroke-width="2.4"/>
+            </svg>
+          </span>
+          <span class="nome">Espaçadores</span>
+        </label>
+
+      </div>
+
+      <div class="paineis">
+
+        <!-- ============ ARGAMASSAS ============ -->
+        <section class="painel" id="painel-argamassa" aria-label="Calcular argamassa">
+          <h2>Consumo de argamassa</h2>
+
+          <div class="campos">
+            <div class="campo cheio">
+              <label class="rotulo" for="arg-metragem">Metragem (m²)</label>
+              <input type="number" id="arg-metragem" min="0.1" step="0.01" placeholder="Ex: 45.5">
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-marca">Marca da argamassa</label>
+              <select id="arg-marca">
+                <option value="">Selecione...</option>
+                <!-- PREENCHER: <option value="marca-1">Marca 1</option> -->
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-tipo">Tipo de argamassa</label>
+              <select id="arg-tipo">
+                <option value="">Selecione...</option>
+                <!-- PREENCHER: <option value="tipo-1">Tipo 1</option> -->
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-marca-piso">Marca do piso</label>
+              <select id="arg-marca-piso">
+                <option value="">Selecione...</option>
+                <!-- PREENCHER: <option value="marca-piso-1">Marca do piso 1</option> -->
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-tamanho">Tamanho do piso</label>
+              <select id="arg-tamanho">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-tipo-piso">Tipo de piso</label>
+              <select id="arg-tipo-piso">
+                <option value="">Selecione...</option>
+                <option value="ceramica">Cerâmica</option>
+                <option value="porcelanato">Porcelanato</option>
+              </select>
+            </div>
+
+            <div class="campo hidden" id="arg-campo-acabamento">
+              <label class="rotulo" for="arg-acabamento">Acabamento (Cerâmica)</label>
+              <select id="arg-acabamento">
+                <option value="">Selecione...</option>
+                <option value="retificado">Retificado</option>
+                <option value="boleado">Boleado</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-aplicacao">Aplicação</label>
+              <select id="arg-aplicacao">
+                <option value="simples">Camada simples</option>
+                <option value="dupla">Dupla colagem</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="arg-ambiente">Ambiente</label>
+              <select id="arg-ambiente">
+                <option value="interno">Interno</option>
+                <option value="externo">Externo</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="calcular" onclick="calcular('argamassa')">Calcular argamassa</button>
+          <div id="resultado-argamassa" class="resultado hidden" aria-live="polite"></div>
+        </section>
+
+        <!-- ============ REJUNTES ============ -->
+        <section class="painel" id="painel-rejunte" aria-label="Calcular rejunte">
+          <h2>Consumo de rejunte</h2>
+
+          <div class="campos">
+            <div class="campo cheio">
+              <label class="rotulo" for="rej-metragem">Metragem (m²)</label>
+              <input type="number" id="rej-metragem" min="0.1" step="0.01" placeholder="Ex: 45.5">
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-marca">Marca do rejunte</label>
+              <select id="rej-marca">
+                <option value="">Selecione...</option>
+                <!-- PREENCHER: <option value="marca-1">Marca 1</option> -->
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-tipo">Tipo de rejunte</label>
+              <select id="rej-tipo">
+                <option value="">Selecione...</option>
+                <!-- PREENCHER: <option value="tipo-1">Tipo 1</option> -->
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-marca-piso">Marca do piso</label>
+              <select id="rej-marca-piso">
+                <option value="">Selecione...</option>
+                <!-- PREENCHER: <option value="marca-piso-1">Marca do piso 1</option> -->
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-tamanho">Tamanho do piso</label>
+              <select id="rej-tamanho">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-tipo-piso">Tipo de piso</label>
+              <select id="rej-tipo-piso">
+                <option value="">Selecione...</option>
+                <option value="ceramica">Cerâmica</option>
+                <option value="porcelanato">Porcelanato</option>
+              </select>
+            </div>
+
+            <div class="campo hidden" id="rej-campo-acabamento">
+              <label class="rotulo" for="rej-acabamento">Acabamento (Cerâmica)</label>
+              <select id="rej-acabamento">
+                <option value="">Selecione...</option>
+                <option value="retificado">Retificado</option>
+                <option value="boleado">Boleado</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-espessura">Espessura do piso (mm)</label>
+              <input type="number" id="rej-espessura" min="1" step="0.1" placeholder="Ex: 9">
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="rej-junta">Largura da junta (mm)</label>
+              <select id="rej-junta">
+                <option value="1">1 mm</option>
+                <option value="2" selected>2 mm</option>
+                <option value="3">3 mm</option>
+                <option value="4">4 mm</option>
+                <option value="5">5 mm</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="calcular" onclick="calcular('rejunte')">Calcular rejunte</button>
+          <div id="resultado-rejunte" class="resultado hidden" aria-live="polite"></div>
+        </section>
+
+        <!-- ============ ESPAÇADORES ============ -->
+        <section class="painel" id="painel-espacador" aria-label="Calcular espaçadores">
+          <h2>Quantidade de espaçadores</h2>
+
+          <div class="campos">
+            <div class="campo cheio">
+              <label class="rotulo" for="esp-metragem">Metragem (m²)</label>
+              <input type="number" id="esp-metragem" min="0.1" step="0.01" placeholder="Ex: 45.5">
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="esp-marca">Marca do espaçador</label>
+              <input type="text" id="esp-marca" value="Cortag" readonly>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="esp-tipo">Tipo de espaçador</label>
+              <select id="esp-tipo">
+                <option value="nivelador">Nivelador</option>
+                <option value="cruzeta">Cruzeta</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="esp-tamanho">Tamanho do piso</label>
+              <select id="esp-tamanho">
+                <option value="">Selecione...</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label class="rotulo" for="esp-tipo-piso">Tipo de piso</label>
+              <select id="esp-tipo-piso">
+                <option value="">Selecione...</option>
+                <option value="ceramica">Cerâmica</option>
+                <option value="porcelanato">Porcelanato</option>
+              </select>
+            </div>
+
+            <div class="campo hidden" id="esp-campo-acabamento">
+              <label class="rotulo" for="esp-acabamento">Acabamento (Cerâmica)</label>
+              <select id="esp-acabamento">
+                <option value="">Selecione...</option>
+                <option value="retificado">Retificado</option>
+                <option value="boleado">Boleado</option>
+              </select>
+            </div>
+
+            <div class="campo hidden" id="esp-campo-junta">
+              <label class="rotulo" for="esp-junta">Largura da junta (mm)</label>
+              <select id="esp-junta">
+                <option value="1">1 mm</option>
+                <option value="1.5">1,5 mm</option>
+                <option value="2" selected>2 mm</option>
+                <option value="3">3 mm</option>
+                <option value="5">5 mm</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="calcular" onclick="calcular('espacador')">Calcular espaçadores</button>
+          <div id="resultado-espacador" class="resultado hidden" aria-live="polite"></div>
+        </section>
+
+      </div>
     </div>
-
-    <button onclick="calcular()">Calcular</button>
-
-    <div id="resultado" class="hidden"></div>
-  </div>
+  </main>
 </body>
 </html>
